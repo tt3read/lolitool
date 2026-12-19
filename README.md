@@ -1,10 +1,10 @@
-# LoliTool 3.1 Beta 1
+# LoliTool 3.1 Beta 2
 
 Приложение для Windows с русским интерфейсом для работы со своим Android-устройством по ADB.
 
-[Скачать LoliTool 3.1 Beta 1 для Windows](https://github.com/tt3read/lolitool/raw/main/downloads/LoliTool-3.1-beta.1-Windows.zip)
+[Скачать LoliTool 3.1 Beta 2 для Windows](https://github.com/tt3read/lolitool/raw/main/downloads/LoliTool-3.1-beta.2-Windows.zip)
 
-SHA-256: 5F25912B706E2466C4E3C5E73FDCC1AE26DEAB69347B5E9C9B577AE80599F9C7
+SHA-256: DB84B248D5F474DA357526357195F0B7D43F4053D21127D46FDD2AB43B86064E
 
 ![Консоль LoliTool](console.png)
 
@@ -31,3 +31,4 @@ SHA-256: 5F25912B706E2466C4E3C5E73FDCC1AE26DEAB69347B5E9C9B577AE80599F9C7
 ## Лицензия
 
 [MIT](LICENSE) © 2026 tt3read. Google Platform-Tools и Magisk распространяются отдельно на условиях их правообладателей.
+

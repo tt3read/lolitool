@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 partial class LoliTool:Form {
  internal static Color bg=Color.FromArgb(0,0,0),card=Color.FromArgb(26,26,32),accent=Color.FromArgb(255,60,78),muted=Color.FromArgb(169,170,184);
- Panel body=new Panel();
+ Panel body=new Panel(); readonly Panel[] pages=new Panel[6];
  List<Button> tabs=new List<Button>();
  Label status,info,progress;
  Picker devices=new Picker(),mode=new Picker();
@@ -53,13 +53,13 @@ partial class LoliTool:Form {
  if(save)try{Directory.CreateDirectory(Path.GetDirectoryName(prefs));File.WriteAllLines(prefs,new[]{accent.ToArgb().ToString(),density.Value.ToString(),speed.Value.ToString(),animate.Checked.ToString(),skip.Checked.ToString(),enableLps.Checked.ToString()});}catch(Exception e){MessageBox.Show(e.Message);}
  }
  void Page(int n){
- current=n;
- for(int i=0;i<tabs.Count;i++){body.Controls[i].Visible=i==n;tabs[i].ForeColor=i==n?accent:muted;tabs[i].BackColor=i==n?card:bg;((Tile)tabs[i]).selected=i==n;tabs[i].Invalidate();}
+ if(n<0||n>=pages.Length||pages[n]==null)return; body.SuspendLayout(); current=n;
+ for(int i=0;i<tabs.Count;i++){pages[i].Visible=i==n;tabs[i].ForeColor=i==n?accent:muted;tabs[i].BackColor=i==n?card:bg;((Tile)tabs[i]).selected=i==n;tabs[i].Invalidate();} pages[n].BringToFront();body.ResumeLayout(true);if(Visible){body.Refresh();foreach(var tab in tabs)tab.Update();}
  }
  LoliTool(){
- Text="LoliTool 3.1 Beta";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+ Text="LoliTool 3.1 Beta 2";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
  L(this,"lolitool",32,15,190,57,24,true).Font=new Font("Bahnschrift",27,FontStyle.Bold);
- L(this,"3.1  BETA",198,26,95,38,10,true);
+ L(this,"3.1 β2",198,26,95,38,10,true);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},309,0,1,680);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},310,590,870,1);
  model=L(this,"Нет устройства",10,95,289,41,15,true);model.TextAlign=ContentAlignment.MiddleCenter;
@@ -75,13 +75,13 @@ partial class LoliTool:Form {
  for(int i=0;i<6;i++){int j=i;Button nav=B(this,names[i],326+167*i,601,162,delegate{Page(j);});
  nav.Height=66;nav.TextAlign=ContentAlignment.BottomCenter;nav.Padding=new Padding(0,0,0,7);
  ((Tile)nav).icon=icons[j];
- tabs.Add(nav);Put(body,new Panel(),0,0,824,450);}
- Control p=body.Controls[0];
+ tabs.Add(nav);pages[i]=Put(body,new Panel{Visible=false,Name=names[i]},0,0,824,450);}
+ Control p=pages[0];
  Dashboard(p);
  devices.SelectedIndexChanged+=async delegate{ResetPhone();if(!busy){status.Text=devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Проверьте подключение и разрешение отладки";if(devices.Text.EndsWith("  •  device"))await Details();}};
- CatalogUI(body.Controls[1]);RootUI(body.Controls[2]);Patifon(body.Controls[5]);
- p=body.Controls[3];
- Terminal(p); p=body.Controls[4];
+ CatalogUI(pages[1]);RootUI(pages[2]);Patifon(pages[5]);
+ p=pages[3];
+ Terminal(p); p=pages[4];
  L(p,"Настройки",0,0,800,48,20,true);
  L(p,"Цвет частиц и элементов управления",0,59,700,34);
  int offset=0;
@@ -192,6 +192,7 @@ partial class LoliTool:Form {
 static class QuoteHelper{
  public static string ReplaceEnd(this string s){return Regex.Replace(s,@"\\+$",m=>m.Value+m.Value);}
 }
+
 
 
 
