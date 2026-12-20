@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Reflection;
 [assembly:AssemblyTitle("LoliTool")]
 [assembly:AssemblyVersion("3.1.0.0")]
-[assembly:AssemblyInformationalVersion("3.1.0-beta.2")]
+[assembly:AssemblyInformationalVersion("3.1.0-beta.5")]
 partial class LoliTool{
  void DragZone(Control c){
  Point anchor=Point.Empty;
@@ -20,20 +20,20 @@ partial class LoliTool{
  foreach(Button b in new[]{minimize,close}){b.Font=new Font("Segoe MDL2 Assets",11);b.BackColor=Color.FromArgb(22,22,26);b.BringToFront();}
  }
  void Terminal(Control p){
- L(p,"Консоль",0,0,235,48,22,true);
+ L(p,"Консоль",0,0,150,48,20,true);B(p,"Вид",161,4,89,delegate{EditTerminal();});
  Drop(mode,p,262,4,210);mode.Items.AddRange(new object[]{"Android shell","ADB","Root (su)"});mode.SelectedIndex=0;
  B(p,"Копия",485,4,95,delegate{if(log.TextLength>0)try{Clipboard.SetText(log.Text);}catch{status.Text="Буфер обмена занят";}});
  B(p,"Очистить",590,4,108,delegate{log.Clear();});
  B(p,"Стоп",708,4,82,delegate{if(!playing&&!installing)Stop();});
  var pane=Put(p,new Surface{BackColor=Color.FromArgb(18,19,24)},0,68,790,251);
  log=Tbox(pane,18,752);log.Left=19;log.Multiline=true;log.Height=214;log.ReadOnly=true;log.BackColor=pane.BackColor;log.BorderStyle=BorderStyle.None;
- log.Text="> LoliTool   /   3.1 beta 2\r\n  Введите команду. ↑ и ↓ открывают историю текущего режима.\r\n";
+ log.Text="> LoliTool   /   3.1 beta 5\r\n  Введите команду. ↑ и ↓ открывают историю текущего режима.\r\n";
  Label hint=L(p,"",0,324,790,43);
  var input=Put(p,new Surface{BackColor=card},0,373,613,52);
  L(input,"❯",16,1,24,48,13,true);
  cmd=Tbox(input,15,552);cmd.Left=41;cmd.BorderStyle=BorderStyle.None;
- var history=new[]{new List<string>(),new List<string>(),new List<string>()};int cursor=0;
- Action update=delegate{hint.Text=new[]{"Android shell     /     getprop ro.product.model","Аргументы ADB     /     devices -l","Root через su     /     id"}[mode.SelectedIndex];cursor=history[mode.SelectedIndex].Count;cmd.Clear();};
+ LoadTerminal();var history=new[]{new List<string>(),new List<string>(),new List<string>()};int cursor=0;
+ Action update=delegate{hint.Text=new[]{"Android shell     /     getprop ro.product.model","Аргументы ADB     /     devices -l","Root через выбранный su     /     id"}[mode.SelectedIndex];cursor=history[mode.SelectedIndex].Count;cmd.Clear();};
  mode.SelectedIndexChanged+=delegate{update();};update();
  Button send=B(p,"Выполнить   ↵",625,373,165,async delegate{
  if(busy||cmd.Text.Trim()=="")return;
@@ -47,7 +47,7 @@ partial class LoliTool{
  };
  }
 }
-class Picker:Button{
+class Picker:Button{ public bool guided;
  public class Options:List<object>{
  public Picker owner;
  public new void Clear(){base.Clear();owner.SelectedIndex=-1;owner.Invalidate();}
@@ -65,7 +65,7 @@ class Picker:Button{
  int d=20;path.AddArc(0,0,d,d,180,90);path.AddArc(Width-d-1,0,d,d,270,90);path.AddArc(Width-d-1,Height-d-1,d,d,0,90);path.AddArc(0,Height-d-1,d,d,90,90);path.CloseFigure();
  using(var b=new SolidBrush(BackColor))g.FillPath(b,path);if(Focused)g.DrawPath(Pens.DimGray,path);}
  TextRenderer.DrawText(g,Text==""?placeholder:Text,Font,new Rectangle(13,0,Width-49,Height),Text==""?Color.Silver:ForeColor,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
- using(var pen=new Pen(Color.Silver,1.6f))g.DrawLines(pen,new[]{new Point(Width-26,18),new Point(Width-21,23),new Point(Width-16,18)});
+ using(var pen=new Pen(Color.Silver,1.6f))g.DrawLines(pen,new[]{new Point(Width-26,18),new Point(Width-21,23),new Point(Width-16,18)});if(guided)LoliTool.Highlight(g,this);
  }
  class MenuSkin:ToolStripProfessionalRenderer{
  protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e){if(e.Item.Selected)using(var b=new SolidBrush(Color.FromArgb(56,57,65)))e.Graphics.FillRectangle(b,new Rectangle(Point.Empty,e.Item.Size));}
@@ -107,4 +107,9 @@ class Slider:Control{
  if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);
  }
 }
+
+
+
+
+
 

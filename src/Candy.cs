@@ -28,15 +28,15 @@ class Candy : Control {
  dots.Add(new Dot{a=a,b=b,x=a,y=b,r=.75f+R()*1.85f,shade=rand.Next(5)});
  }
  public void Build(){
- dots.Clear();int n=density*10;
- double cx=Width*.5+(intro?30:10),cy=intro?172:Height*.46,scale=intro?116:44;
+ dots.Clear();int n=density*(intro?31:10);
+ double cx=intro?861:Width*.5+10,cy=intro?265:Height*.46,scale=intro?168:44;
  for(int i=0;i<n;i++){
  double f=Math.Sqrt(R()),angle=1.1+f*16.3;
- Add(cx+scale*f*Math.Cos(angle),cy+scale*f*Math.Sin(angle),(intro?12:5));
+ Add(cx+scale*f*Math.Cos(angle),cy+scale*f*Math.Sin(angle),(intro?24:5));
  }
  for(int i=0;i<n/4;i++){
  double f=.89+R()*1.55;
- Add(cx-scale*.40*f,cy+scale*.916*f,intro?7:4);
+ Add(cx-scale*.40*f,cy+scale*.916*f,intro?10:4);
  }
  if(!intro){
  for(int i=0;i<n;i++){
@@ -46,7 +46,7 @@ class Candy : Control {
  else {double a=R()*Math.PI*.5;Add(Width/2+sign*(63+21*Math.Cos(a)),Height/2+(R()<.5?-1:1)*(130+21*Math.Sin(a)),4);} }
  for(int i=0;i<n/14;i++){Add(Width/2+R()*48-24,Height/2+135,3);Add(Width/2+R()*27-13,Height/2-135,3);}
  }
- for(int i=0;i<n/5;i++)Add(R()*Width,R()*Height,1);
+ for(int i=0;i<n/5;i++)Add(intro?542+R()*626:R()*Width,R()*Height,1);
  if(motion)Burst();timer.Enabled=Visible&&motion;Invalidate();
  }
  void Burst(){foreach(Dot d in dots){d.v=(R()-.5f)*64;d.w=(R()-.5f)*64;}}
@@ -61,22 +61,38 @@ class Candy : Control {
  }}
  protected override void OnPaint(PaintEventArgs e){
  Graphics g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
- using(var b=new SolidBrush(ink)){
+ if(intro)PaintWelcome(g);using(var b=new SolidBrush(ink)){
  for(int i=0;i<5;i++){
  b.Color=Color.FromArgb(95+i*40,ink);
  float drift=motion?(float)Math.Sin(t+i)*1.6f:0;
  foreach(Dot d in dots)if(d.shade==i)g.FillEllipse(b,d.x+drift,d.y+drift,d.r,d.r);
  }
- if(intro){
- using(var path=new GraphicsPath()){
- path.AddString("lolitool",new FontFamily("Arial Black"),0,150,Point.Empty,StringFormat.GenericTypographic);
- var rect=path.GetBounds();
- using(var m=new Matrix()){m.Translate(Width/2-rect.Width/2-rect.Left,269-rect.Top);path.Transform(m);}
- g.FillPath(Brushes.White,path);}
- using(var font=new Font("Segoe UI",15,FontStyle.Bold))
- using(var fmt=new StringFormat{Alignment=StringAlignment.Center})
- g.DrawString("твой самый сладкий root",font,Brushes.White,new PointF(Width/2,477),fmt);
- }
  }}
+ void PaintWelcome(Graphics g){
+ using(var brush=new LinearGradientBrush(new Point(518,0),new Point(1181,0),Color.Black,Color.FromArgb(17,17,25)))g.FillRectangle(brush,518,0,662,680);
+ using(var glow=new GraphicsPath()){
+ glow.AddEllipse(568,-28,586,586);
+ using(var light=new PathGradientBrush(glow)){light.CenterColor=Color.FromArgb(64,ink);light.SurroundColors=new[]{Color.Transparent};g.FillPath(light,glow);}
+ }
+ using(var pen=new Pen(Color.FromArgb(35,ink),1)){
+ for(int i=0;i<3;i++){int r=198+i*42;g.DrawEllipse(pen,861-r,265-r,2*r,2*r);}
+ }
+ g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;using(var b=new SolidBrush(ink)){
+ g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;g.FillEllipse(b,84,76,11,11);
+ using(var font=new Font("Segoe UI Semibold",11))g.DrawString("ANDROID     /     3.1   BETA 5",font,b,106,71);
+ using(var font=new Font("Segoe UI Semibold",68,FontStyle.Regular))
+ using(var thin=new Font("Segoe UI Light",68)){
+ g.DrawString("Loli",font,Brushes.White,73,154,StringFormat.GenericTypographic);
+ float w=g.MeasureString("Loli",font,600,StringFormat.GenericTypographic).Width;
+ g.DrawString("Tool",thin,Brushes.White,73+w,154,StringFormat.GenericTypographic);
+ }
+ }
+ using(var font=new Font("Segoe UI",15))g.DrawString("твой самый сладкий root",font,Brushes.LightGray,82,268);
+ using(var font=new Font("Segoe UI",10)){
+ g.DrawString("Учебный режим работает без телефона",font,Brushes.DarkGray,82,508);
+ g.DrawString("Нажмите на частицы",font,Brushes.DarkGray,919,612);
+ }
+ }
 }
+
 

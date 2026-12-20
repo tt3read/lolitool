@@ -4,8 +4,8 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Text.RegularExpressions;
 partial class LoliTool{
- class Tile:Button{
- bool hover;
+ internal class Tile:Button{
+ bool hover; public bool guided;
  public string icon="";
  public bool selected;
  public Tile(){DoubleBuffered=true;}
@@ -24,7 +24,7 @@ partial class LoliTool{
  using(var f=new Font("Segoe MDL2 Assets",15))TextRenderer.DrawText(g,icon,f,new Rectangle(0,5,Width,28),ForeColor,flags);
  if(selected)using(var pen=new Pen(ForeColor,2))g.DrawLine(pen,Width/2-15,Height-2,Width/2+15,Height-2);
  }
- TextRenderer.DrawText(g,Text,Font,new Rectangle(0,icon==""?0:27,Width,icon==""?Height:Height-30),ForeColor,flags);
+ TextRenderer.DrawText(g,Text,Font,new Rectangle(0,icon==""?0:27,Width,icon==""?Height:Height-30),ForeColor,flags);if(guided)Highlight(g,this);
  }}
  class Surface:Panel{
  public Surface(){DoubleBuffered=true;}
@@ -50,7 +50,7 @@ partial class LoliTool{
  }
  B(p,"Найти прошивки    →",0,371,218,async delegate{Page(1);if(builds.Items.Count==0)await Lookup();},true);
  B(p,"Открыть консоль",232,371,195,delegate{Page(3);cmd.Focus();});
- B(p,"Обновить данные",441,371,195,async delegate{await Scan();});
+ B(p,"Урок прошивки",441,371,195,delegate{Lesson();});
  }
  void ResetPhone(){ClearCatalog();foreach(var l in specs)l.Text="—";title.Text="Обзор устройства";model.Text="Нет устройства";info.Text="Подключите телефон по USB, разрешите отладку и обновите список.";}
  static string Prop(string data,string key){return Regex.Match(data,@"\[ro\."+Regex.Escape(key)+@"\]: \[(.*?)\]").Groups[1].Value;}
@@ -64,10 +64,10 @@ partial class LoliTool{
  model.Text=title.Text=specs[0].Text;
  deviceCode=Prop(data,"product.device");
  info.Text="Подключено по USB или сети    /    "+Serial();
- RefreshCatalog();
+ catalog.Text="Модель    /    "+deviceCode+"      ·      Можно выбрать свой ZIP или запустить поиск.";
  }catch(Exception e){info.Text=e.Message;}finally{busy=false;devices.Enabled=true;}
  }
- async void RefreshCatalog(){await Lookup();} void Navigation(){
+ void Navigation(){
  for(int i=0;i<tabs.Count;i++){
  bool on=enableLps.Checked;
  tabs[i].Visible=i!=5||on;
@@ -78,5 +78,10 @@ partial class LoliTool{
  if(!enableLps.Checked){cancelLps=true;if(current==5)Page(4);}
  }
 }
+
+
+
+
+
 
 

@@ -22,7 +22,7 @@ partial class LoliTool:Form {
  Process active;
  WebClient client;
  bool busy;
- static Font F(float size,bool bold=false){return new Font(bold?"Segoe UI Semibold":"Segoe UI",size,FontStyle.Regular);}
+ static Font F(float size,bool bold=false){return new Font(size>=16?"Bahnschrift":bold?"Segoe UI Semibold":"Segoe UI",size>=16?size:size+0.5f,size>=16?FontStyle.Bold:FontStyle.Regular);}
  T Put<T>(Control parent,T c,int x,int y,int w,int h) where T:Control{
  c.SetBounds(x,y,(parent.Parent==body?Math.Min(w,790-x):w),h);parent.Controls.Add(c);return c;
  }
@@ -31,7 +31,7 @@ partial class LoliTool:Form {
  }
  Button B(Control p,string s,int x,int y,int w,EventHandler click,bool primary=false){
  Button b=Put(p,new Tile{Text=s,FlatStyle=FlatStyle.Flat,BackColor=primary?accent:card,ForeColor=primary?bg:Color.White,Font=F(10,true),Cursor=Cursors.Hand},x,y,w,40);
- b.FlatAppearance.BorderSize=0;if(primary)primaries.Add(b);b.Click+=click;return b;
+ b.FlatAppearance.BorderSize=0;if(primary)primaries.Add(b);if(!training)b.Click+=click;else b.Click+=delegate{PracticeClick(b);};return b;
  }
  TextBox Tbox(Control p,int y,int width){
  return Put(p,new TextBox{Font=new Font("Consolas",12),BackColor=card,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},0,y,width,30);
@@ -46,7 +46,7 @@ partial class LoliTool:Form {
  Slider density,speed;
  void StyleAll(bool save){
  foreach(var b in primaries)b.BackColor=accent;
- model.ForeColor=accent;log.ForeColor=Color.FromArgb(218,222,230);
+ model.ForeColor=accent;
  foreach(Candy c in new[]{art,home}){
  c.ink=accent;c.density=density.Value;c.speed=speed.Value;c.motion=animate.Checked;c.Build();}
  Page(current);body.Invalidate(true);
@@ -56,17 +56,17 @@ partial class LoliTool:Form {
  if(n<0||n>=pages.Length||pages[n]==null)return; body.SuspendLayout(); current=n;
  for(int i=0;i<tabs.Count;i++){pages[i].Visible=i==n;tabs[i].ForeColor=i==n?accent:muted;tabs[i].BackColor=i==n?card:bg;((Tile)tabs[i]).selected=i==n;tabs[i].Invalidate();} pages[n].BringToFront();body.ResumeLayout(true);if(Visible){body.Refresh();foreach(var tab in tabs)tab.Update();}
  }
- LoliTool(){
- Text="LoliTool 3.1 Beta 2";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+ LoliTool(bool practice=false){training=practice;
+ Text="LoliTool 3.1 Beta 5";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
  L(this,"lolitool",32,15,190,57,24,true).Font=new Font("Bahnschrift",27,FontStyle.Bold);
- L(this,"3.1 β2",198,26,95,38,10,true);
+ L(this,"3.1 β5",198,26,95,38,10,true);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},309,0,1,680);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},310,590,870,1);
  model=L(this,"Нет устройства",10,95,289,41,15,true);model.TextAlign=ContentAlignment.MiddleCenter;
  art=Put(this,new Candy(false,accent),5,143,298,373);
  B(this,"Обновить список",27,590,255,async delegate{await Scan();});
  Drop(devices,this,27,539,255);
- L(this,"●    ANDROID",348,28,170,34,10,true).ForeColor=Color.FromArgb(153,154,166);
+ L(this,training?"●    ТРЕНАЖЁР":"●    ANDROID",348,28,170,34,10,true).ForeColor=training?accent:Color.FromArgb(153,154,166);
  status=L(this,"",514,22,526,46);
  Put(this,new Panel{BackColor=card},348,87,794,1);
  Put(this,body,348,127,824,450);
@@ -77,12 +77,12 @@ partial class LoliTool:Form {
  ((Tile)nav).icon=icons[j];
  tabs.Add(nav);pages[i]=Put(body,new Panel{Visible=false,Name=names[i]},0,0,824,450);}
  Control p=pages[0];
- Dashboard(p);
- devices.SelectedIndexChanged+=async delegate{ResetPhone();if(!busy){status.Text=devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Проверьте подключение и разрешение отладки";if(devices.Text.EndsWith("  •  device"))await Details();}};
+ Dashboard(p);if(training){CatalogUI(pages[1]);InitPractice();return;}
+ devices.SelectedIndexChanged+=async delegate{ResetPhone();if(!busy){status.Text=devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Проверьте подключение и разрешение отладки";if(devices.Text.EndsWith("  •  device"))await Details();else ConnectionHint();}};
  CatalogUI(pages[1]);RootUI(pages[2]);Patifon(pages[5]);
  p=pages[3];
  Terminal(p); p=pages[4];
- L(p,"Настройки",0,0,800,48,20,true);
+ L(p,"Настройки",0,0,330,48,20,true); settingsLesson=B(p,"Урок прошивки",323,4,255,delegate{Lesson();},true); B(p,"Соглашение",594,4,196,delegate{Agreement();});
  L(p,"Цвет частиц и элементов управления",0,59,700,34);
  int offset=0;
  foreach(Color col in new[]{Color.FromArgb(255,60,78),Color.FromArgb(255,133,190),Color.FromArgb(184,148,255),Color.FromArgb(103,201,255),Color.FromArgb(108,235,191),Color.White}){
@@ -92,8 +92,8 @@ partial class LoliTool:Form {
  density=Put(p,new Slider{Minimum=35,Maximum=200,Value=105},0,208,334,44);
  speed=Put(p,new Slider{Minimum=40,Maximum=160,Value=100},385,208,334,44);
  animate=Put(p,new Switch{Text="Анимация и реакция на курсор",Checked=true,ForeColor=Color.White},0,267,340,36);
- skip=Put(p,new Switch{Text="Пропускать заставку при запуске",ForeColor=Color.White},385,267,380,36);
- B(p,"Показать заставку",0,335,212,delegate{home.Visible=true;home.Build();home.BringToFront();art.Hide();},true);
+ skip=Put(p,new Switch{Text="Пропускать меню при запуске",ForeColor=Color.White},385,267,380,36);
+ B(p,"Стартовое меню",0,335,212,delegate{StartScreen();},true);
  B(p,"Сбросить настройки",228,335,222,delegate{accent=Color.FromArgb(255,60,78);density.Value=105;speed.Value=100;skip.Checked=false;enableLps.Checked=false;animate.Checked=true;StyleAll(true);});
  B(p,"Выбрать adb.exe",0,389,190,async delegate{
  if(busy)return;
@@ -107,16 +107,13 @@ partial class LoliTool:Form {
  enableLps=Put(p,new Switch{Text="Включить Патифон (.LPS)",ForeColor=Color.White},483,335,300,40);
  B(p,"Вернуть встроенный ADB",427,389,270,async delegate{if(busy)return;if(!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"platform-tools","adb.exe"))){MessageBox.Show("Поместите папку platform-tools рядом с LoliTool.exe или выберите adb.exe.");return;}adb=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"platform-tools","adb.exe");try{Directory.CreateDirectory(Path.GetDirectoryName(config));File.WriteAllText(config,adb);}catch(Exception e){MessageBox.Show(e.Message);}await Scan();});
  home=Put(this,new Candy(true,accent),0,0,1180,680);home.BringToFront();
- WindowControls(home);WindowControls(this);DragZone(this);DragZone(status);DragZone(home);foreach(Control item in Controls)if(item is Label&&item!=status)DragZone(item);home.BringToFront(); Button start=B(home,"Продолжить     →",427,550,326,async delegate{home.Hide();art.Show();if(devices.Items.Count==0)await Scan();});
- start.Height=59;start.BackColor=Color.White;start.ForeColor=Color.Black;start.Font=F(13,true);
- start.FlatAppearance.MouseOverBackColor=Color.Gainsboro;
- try{var lines=File.ReadAllLines(prefs);density.Value=int.Parse(lines[1]);speed.Value=int.Parse(lines[2]);animate.Checked=bool.Parse(lines[3]);skip.Checked=bool.Parse(lines[4]);accent=Color.FromArgb(int.Parse(lines[0]));enableLps.Checked=lines.Length>5&&lines[5]=="True";}catch{}
+ WindowControls(home);WindowControls(this);DragZone(this);DragZone(status);DragZone(home);foreach(Control item in Controls)if(item is Label&&item!=status)DragZone(item);home.BringToFront(); Button start=Welcome(); try{var lines=File.ReadAllLines(prefs);density.Value=int.Parse(lines[1]);speed.Value=int.Parse(lines[2]);animate.Checked=bool.Parse(lines[3]);skip.Checked=bool.Parse(lines[4]);accent=Color.FromArgb(int.Parse(lines[0]));enableLps.Checked=lines.Length>5&&lines[5]=="True";}catch{}
  density.Scroll+=delegate{StyleAll(true);};speed.Scroll+=delegate{StyleAll(true);};animate.CheckedChanged+=delegate{StyleAll(true);};skip.CheckedChanged+=delegate{StyleAll(true);};
- Navigation();enableLps.CheckedChanged+=delegate{Navigation();StyleAll(true);};StyleAll(false);home.Visible=!skip.Checked;art.Visible=skip.Checked;
+ Navigation();enableLps.CheckedChanged+=delegate{Navigation();StyleAll(true);};StyleAll(false);home.Visible=!skip.Checked||!Accepted();art.Visible=skip.Checked&&Accepted();
  adb=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"platform-tools","adb.exe");
  try{if(File.Exists(config)&&File.Exists(File.ReadAllText(config)))adb=File.ReadAllText(config);}catch{}
  if(!File.Exists(adb))adb=File.Exists(@"C:\platform-tools\adb.exe")?@"C:\platform-tools\adb.exe":"";
- Shown+=async delegate{if(home.Visible){home.Build();start.Focus();}else await Scan();};
+ Shown+=async delegate{if(!skip.Checked||!Accepted()){StartScreen();start.Focus();}else await Scan();};
  FormClosing+=delegate(object o,FormClosingEventArgs e){if(installing||playing){cancelLps=true;e.Cancel=true;return;}if(client!=null){client.CancelAsync();e.Cancel=true;progress.Text="Отмена загрузки…";}else Stop();};
  }
  void Stop(){try{if(active!=null&&!active.HasExited)active.Kill();}catch{}}
@@ -125,7 +122,7 @@ partial class LoliTool:Form {
  string Serial(){return devices.SelectedIndex<0?"":devices.Text.Split(' ')[0];}
  string Target(){if(Serial()==""||!devices.Text.EndsWith("  •  device"))throw new Exception("Выберите доступный телефон со статусом device.");return "-s "+Q(Serial())+" ";}
  async Task<string> Exec(string args,bool echo=false){
- if(adb=="")throw new Exception("Выберите adb.exe в настройках.");
+ if(training)throw new InvalidOperationException("Симуляция без ADB");if(adb=="")throw new Exception("Выберите adb.exe в настройках.");
  using(var proc=new Process()){
  proc.StartInfo=new ProcessStartInfo(adb,args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
  proc.Start();active=proc;proc.StandardInput.Close();
@@ -141,6 +138,12 @@ partial class LoliTool:Form {
  while((n=await r.ReadAsync(buf,0,buf.Length))>0){string s=new string(buf,0,n);if(result.Length<65536)result.Append(s);if(echo){if(log.TextLength>160000)log.Clear();log.AppendText(s);log.SelectionStart=log.TextLength;log.ScrollToCaret();}}
  return result.ToString();
  }
+ void ConnectionHint(){
+ if(devices.SelectedIndex<0||devices.Text.EndsWith("  •  device"))return;
+ string state=devices.Text.Substring(devices.Text.LastIndexOf(' ')+1);
+ status.Text=Serial()+"    /    "+state;
+ info.Text=state=="unauthorized"?"Разблокируйте телефон, разрешите отладку для этого ПК и обновите список.":state=="offline"?"Нет связи с телефоном. Проверьте USB-кабель и обновите список.":"Для обзора загрузите Android в обычном режиме и обновите список.";
+ }
  async Task Scan(){
  if(busy)return;busy=true;status.Text="Поиск устройств…";devices.Items.Clear();ResetPhone();
  try{
@@ -148,15 +151,15 @@ partial class LoliTool:Form {
  var m=Regex.Match(line,@"^(\S+)\s+(device|unauthorized|offline|recovery|sideload)\s*$");
  if(m.Success)devices.Items.Add(m.Groups[1].Value+"  •  "+m.Groups[2].Value);}
  if(devices.Items.Count>0){devices.SelectedIndex=0;if(devices.Text.EndsWith("  •  device")){busy=false;await Details();}}
- status.Text=devices.Items.Count==0?"Ожидание подключения":devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Подтвердите отладку по USB на телефоне";
+ status.Text=devices.Items.Count==0?"Ожидание подключения":devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Проверьте состояние устройства";ConnectionHint();
  }catch(Exception e){status.Text=e.Message;}finally{busy=false;}
  }
  async Task Run(string s,int kind){
  if(busy||s=="")return;
- if(kind==2&&MessageBox.Show("Запустить через su на "+Serial()+"?\n"+s,"Root",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+ string binary="su";if(kind==2)try{binary=SuName(su.Text);}catch(Exception e){MessageBox.Show(e.Message);return;}if(kind==2&&MessageBox.Show("Запустить через "+binary+" на "+Serial()+"?\n"+s,"Root",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
  busy=true;devices.Enabled=false;Page(3);status.Text="Выполнение команды…";
  try{
- string args=kind==1?Regex.Replace(s,@"^adb(?:\.exe)?\s+","",RegexOptions.IgnoreCase):"shell "+Q(kind==2?"su -c "+Shell(s):s);
+ string args=kind==1?Regex.Replace(s,@"^adb(?:\.exe)?\s+","",RegexOptions.IgnoreCase):"shell "+Q(kind==2?binary+" -c "+Shell(s):s);
  if(kind!=1||!Regex.IsMatch(args,@"^(devices|version|help|start-server|kill-server)(\s|$)"))args=Target()+args;
  log.AppendText("\r\n> adb "+args+"\r\n");
  string output=await Exec(args,true);
@@ -164,7 +167,7 @@ partial class LoliTool:Form {
  }catch(Exception e){status.Text=e.Message;log.AppendText("\r\n"+e.Message+"\r\n");}finally{busy=false;devices.Enabled=true;}
  }
  async Task Download(){
- if(client!=null)return;
+ if(client!=null||busy)return;
  Uri u;string expected=hash.Text.Trim();
  if(!Uri.TryCreate(url.Text.Trim(),UriKind.Absolute,out u)||u.Scheme!="https"){progress.Text="Нужна прямая HTTPS-ссылка.";return;}
  if(builds.SelectedItem!=null)expected=((BuildInfo)builds.SelectedItem).sha256;if(expected!=""&&!Regex.IsMatch(expected,"^[0-9a-fA-F]{64}$")){progress.Text="SHA-256 должен содержать 64 шестнадцатеричных символа.";return;}
@@ -179,7 +182,7 @@ partial class LoliTool:Form {
  string digest=await Task.Run(()=>Digest(tmp));
  if(expected!=""&&!digest.Equals(expected,StringComparison.OrdinalIgnoreCase))throw new Exception("SHA-256 не совпадает. Файл отклонён.");
  if(File.Exists(dest))File.Replace(tmp,dest,null);else File.Move(tmp,dest);
- bar.Value=100;progress.Text=(expected==""?"Сохранено без сверки с источником":"SHA-256 совпадает")+"\r\n"+digest;
+ if(url.Text.Trim()==u.OriginalString){url.Text=dest;hash.Text=expected;}bar.Value=100;progress.Text=(expected==""?"Сохранено без сверки с источником":"SHA-256 совпадает")+"\r\n"+digest;
  }catch(Exception e){bar.Value=0;progress.Text=e is OperationCanceledException?"Загрузка отменена":e.Message;}
  finally{client.Dispose();client=null;try{File.Delete(tmp);}catch{}}
  }}
@@ -187,11 +190,18 @@ partial class LoliTool:Form {
  using(var zip=System.IO.Compression.ZipFile.OpenRead(f)){if(zip.Entries.Count==0)throw new Exception("Пустой ZIP");}
  using(var stream=File.OpenRead(f))using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
  }
- [STAThread] static void Main(){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;Application.EnableVisualStyles();Application.Run(new LoliTool());}
+ [STAThread] static void Main(string[] args){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;Application.EnableVisualStyles();Application.Run(new LoliTool(Array.IndexOf(args,"--tutorial")>=0));}
 }
 static class QuoteHelper{
  public static string ReplaceEnd(this string s){return Regex.Replace(s,@"\\+$",m=>m.Value+m.Value);}
 }
+
+
+
+
+
+
+
 
 
 

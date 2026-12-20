@@ -14,8 +14,8 @@ partial class LoliTool {
  }
  public class Nightly{public BuildInfo[] files{get;set;}}
  public class Cr{public BuildInfo[] response{get;set;}}
- public class Asset{public string name{get;set;} public string digest{get;set;} public string browser_download_url{get;set;}}
- public class Release{public Asset[] assets{get;set;}}
+
+
  class Http:WebClient{
  public Http(){Encoding=Encoding.UTF8;Headers["User-Agent"]="LoliTool/3.0";}
  protected override WebRequest GetWebRequest(Uri uri){var r=base.GetWebRequest(uri);r.Timeout=18000;return r;}
@@ -48,12 +48,12 @@ partial class LoliTool {
  string deviceCode="";
  int generation;
  void ClearCatalog(){
- generation++;deviceCode="";builds.Items.Clear();url.Clear();hash.Clear();catalog.Text="Подключите телефон для автоматического поиска.";
+ generation++;deviceCode="";if(builds.SelectedItem!=null){url.Clear();hash.Clear();}builds.Items.Clear();catalog.Text="Выберите ZIP на ПК или вставьте HTTPS-ссылку.";
  }
  async Task Lookup(){
- int id=++generation;
- if(!Regex.IsMatch(deviceCode,@"^[A-Za-z0-9_-]+$"))return;
- builds.Items.Clear();url.Clear();hash.Clear();
+ if(training)return;int id;
+ if(!Regex.IsMatch(deviceCode,@"^[A-Za-z0-9_-]+$")){catalog.Text="Для поиска подключите телефон.";return;}
+ builds.Items.Clear();url.Clear();hash.Clear();id=++generation;
  string family=Family(deviceCode);
  catalog.Text="Ищем сборки для "+family+"…";
  var jobs=new[]{Fetch(family,true),Fetch(family,false)};
@@ -63,21 +63,27 @@ partial class LoliTool {
  catch{errors++;}
  }
  if(id!=generation||IsDisposed)return;
- catalog.Text=deviceCode+(deviceCode==family?"":" / "+family)+"   ·   Сборок найдено: "+builds.Items.Count+(errors>0?"   ·   Недоступно каталогов: "+errors:"   ·   LineageOS и crDroid");
+ catalog.Text=deviceCode+(deviceCode==family?"":" / "+family)+"   ·   Сборок найдено: "+builds.Items.Count+(errors>0?"   ·   Недоступно каталогов: "+errors:"");
  if(builds.Items.Count>0)builds.SelectedIndex=0;else if(errors==0)catalog.Text=family+"   ·   Сборок нет. Можно вставить свою ссылку ниже.";
  }
  void CatalogUI(Control p){
- L(p,"Прошивки",0,0,550,54,24,true);
- B(p,"Обновить",640,7,150,async delegate{await Lookup();});
- catalog=L(p,"Подключите телефон для автоматического поиска.",0,60,780,32,11);
- Drop(builds,p,0,103,790);
- builds.SelectedIndexChanged+=delegate{var f=builds.SelectedItem as BuildInfo;if(f!=null){url.Text=f.url;hash.Text=f.sha256;}};
- L(p,"Ссылка на ZIP",0,148,785,26);url=Tbox(p,178,790);url.TextChanged+=delegate{var f=builds.SelectedItem as BuildInfo;if(f!=null&&url.Text!=f.url){builds.SelectedIndex=-1;hash.Clear();}};
- L(p,"SHA-256   /   Для своей ссылки укажите сумму с сайта разработчика",0,215,790,28);hash=Tbox(p,247,790);
- B(p,"Скачать ZIP",0,300,176,async delegate{await Download();},true);
- B(p,"Отмена",188,300,122,delegate{if(client!=null)client.CancelAsync();});
- Put(p,bar,338,312,452,15);
- progress=L(p,"Сверьте вариант модели с описанием сборки перед установкой. ZIP сохраняется на ПК.",0,354,790,82);
+ L(p,"Своя прошивка",0,0,324,52,22,true);if(!training)HelpLink(p);
+ Drop(builds,p,0,61,576);
+ B(p,"Найти по модели",588,61,202,async delegate{await Lookup();});
+ catalog=L(p,"Выберите ZIP на ПК или вставьте HTTPS-ссылку.",0,104,790,30);
+ url=Field(p,144,607);
+ B(p,"Выбрать ZIP",619,145,171,delegate{using(var d=new OpenFileDialog{Filter="Прошивка ZIP|*.zip"})if(d.ShowDialog()==DialogResult.OK){url.Text=d.FileName;hash.Clear();}});
+ L(p,"SHA-256 от разработчика    /    необязательно для своих файлов",0,191,790,30);
+ hash=Field(p,225,790);
+ bool filling=false;
+ builds.SelectedIndexChanged+=delegate{if(training)return;var f=builds.SelectedItem as BuildInfo;if(f!=null){filling=true;url.Text=f.url;hash.Text=f.sha256;filling=false;}hash.ReadOnly=f!=null;};
+ url.TextChanged+=delegate{if(training)return;if(!filling){generation++;builds.SelectedIndex=-1;hash.Clear();catalog.Text="Свой файл    /    ZIP или прямая HTTPS-ссылка";}};
+ B(p,"Скачать ZIP",0,282,164,async delegate{await Download();},true);
+ B(p,"Проверить ZIP",176,282,174,async delegate{await Local(false,false);});
+ B(p,"На телефон",362,282,167,async delegate{await Local(false,true);});
+ B(p,"Отмена",541,282,113,delegate{if(client!=null)client.CancelAsync();});
+ Put(p,bar,669,296,121,13);
+ progress=L(p,"«На телефон» копирует локальный ZIP в Download. Установка прошивки не запускается.",0,334,790,99);
  }
 }
 
