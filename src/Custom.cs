@@ -59,7 +59,7 @@ partial class LoliTool{
  return actual;
  }
  async Task Local(bool package,bool transfer){
- if(busy||(!package&&client!=null))return;
+ if(busy||client!=null||!AllowAdvanced())return;
  var label=package?rootNote:progress;
  busy=true;devices.Enabled=false;
  try{
@@ -81,4 +81,5 @@ partial class LoliTool{
  }catch(Exception e){label.Text=e.Message;}finally{installing=false;busy=false;devices.Enabled=true;}
  }
 }
+
 

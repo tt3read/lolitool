@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Reflection;
 [assembly:AssemblyTitle("LoliTool")]
 [assembly:AssemblyVersion("3.1.0.0")]
-[assembly:AssemblyInformationalVersion("3.1.0-beta.5")]
+[assembly:AssemblyInformationalVersion("3.1.0-beta.6")]
 partial class LoliTool{
  void DragZone(Control c){
  Point anchor=Point.Empty;
@@ -27,7 +27,7 @@ partial class LoliTool{
  B(p,"Стоп",708,4,82,delegate{if(!playing&&!installing)Stop();});
  var pane=Put(p,new Surface{BackColor=Color.FromArgb(18,19,24)},0,68,790,251);
  log=Tbox(pane,18,752);log.Left=19;log.Multiline=true;log.Height=214;log.ReadOnly=true;log.BackColor=pane.BackColor;log.BorderStyle=BorderStyle.None;
- log.Text="> LoliTool   /   3.1 beta 5\r\n  Введите команду. ↑ и ↓ открывают историю текущего режима.\r\n";
+ log.Text="> LoliTool   /   3.1 beta 6\r\n  Введите команду. ↑ и ↓ открывают историю текущего режима.\r\n";
  Label hint=L(p,"",0,324,790,43);
  var input=Put(p,new Surface{BackColor=card},0,373,613,52);
  L(input,"❯",16,1,24,48,13,true);
@@ -107,6 +107,7 @@ class Slider:Control{
  if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);
  }
 }
+
 
 
 

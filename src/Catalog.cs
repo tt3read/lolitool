@@ -51,7 +51,7 @@ partial class LoliTool {
  generation++;deviceCode="";if(builds.SelectedItem!=null){url.Clear();hash.Clear();}builds.Items.Clear();catalog.Text="Выберите ZIP на ПК или вставьте HTTPS-ссылку.";
  }
  async Task Lookup(){
- if(training)return;int id;
+ if(training||!AllowAdvanced())return;int id;
  if(!Regex.IsMatch(deviceCode,@"^[A-Za-z0-9_-]+$")){catalog.Text="Для поиска подключите телефон.";return;}
  builds.Items.Clear();url.Clear();hash.Clear();id=++generation;
  string family=Family(deviceCode);
@@ -86,5 +86,6 @@ partial class LoliTool {
  progress=L(p,"«На телефон» копирует локальный ZIP в Download. Установка прошивки не запускается.",0,334,790,99);
  }
 }
+
 
 

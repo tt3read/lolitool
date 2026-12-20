@@ -11,7 +11,7 @@ partial class LoliTool {
  TextBox script;
  Label rootNote,lpsNote;
  async Task Root(){
- if(busy)return;
+ if(busy||!AllowAdvanced())return;
  busy=true;devices.Enabled=false;
  
  try{
@@ -34,7 +34,7 @@ partial class LoliTool {
  if(steps.Count==0)throw new Exception("Сценарий пуст.");return steps;
  }
  async Task Play(){
- if(!enableLps.Checked||busy)return;
+ if(!enableLps.Checked||busy||!AllowAdvanced())return;
  busy=playing=true;devices.Enabled=false;cancelLps=false;
  try{
  var steps=Parse(script.Text);var target=Target();
@@ -65,5 +65,6 @@ partial class LoliTool {
  lpsNote=L(p,"Некоторые эффекты зависят от версии Android и настроек уведомлений.",0,378,790,55);
  }
 }
+
 
 

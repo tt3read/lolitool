@@ -52,7 +52,7 @@ partial class LoliTool{
  B(p,"Открыть консоль",232,371,195,delegate{Page(3);cmd.Focus();});
  B(p,"Урок прошивки",441,371,195,delegate{Lesson();});
  }
- void ResetPhone(){ClearCatalog();foreach(var l in specs)l.Text="—";title.Text="Обзор устройства";model.Text="Нет устройства";info.Text="Подключите телефон по USB, разрешите отладку и обновите список.";}
+ void ResetPhone(){ResetProtection();ClearCatalog();foreach(var l in specs)l.Text="—";title.Text="Обзор устройства";model.Text="Нет устройства";info.Text="Подключите телефон по USB, разрешите отладку и обновите список.";}
  static string Prop(string data,string key){return Regex.Match(data,@"\[ro\."+Regex.Escape(key)+@"\]: \[(.*?)\]").Groups[1].Value;}
  async System.Threading.Tasks.Task Details(){
  if(busy)return;busy=true;devices.Enabled=false;ResetPhone();
@@ -64,7 +64,7 @@ partial class LoliTool{
  model.Text=title.Text=specs[0].Text;
  deviceCode=Prop(data,"product.device");
  info.Text="Подключено по USB или сети    /    "+Serial();
- catalog.Text="Модель    /    "+deviceCode+"      ·      Можно выбрать свой ZIP или запустить поиск.";
+ catalog.Text="Модель    /    "+deviceCode+"      ·      Можно выбрать свой ZIP или запустить поиск.";InspectDevice(data);
  }catch(Exception e){info.Text=e.Message;}finally{busy=false;devices.Enabled=true;}
  }
  void Navigation(){
@@ -78,6 +78,7 @@ partial class LoliTool{
  if(!enableLps.Checked){cancelLps=true;if(current==5)Page(4);}
  }
 }
+
 
 
 
