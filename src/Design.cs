@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -78,6 +78,7 @@ partial class LoliTool{
  if(!enableLps.Checked){StopMedia();cancelLps=true;if(current==5)Page(4);}
  }
 }
+
 
 
 

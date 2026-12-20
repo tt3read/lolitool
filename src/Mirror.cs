@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Diagnostics;
 using System.Drawing;
@@ -70,7 +70,7 @@ partial class LoliTool {
  finally{if(mirror==proc)ClearMirror();proc.Dispose();}
  }
  void ClearMirror(){
- StopVideo();mirror=null;if(IsDisposed||mirrorButton==null)return;
+ mirror=null;if(IsDisposed||mirrorButton==null)return;
  mirrorButton.Text="Трансляция";mirrorButton.BackColor=card;mirrorButton.ForeColor=Color.White;
  }
  void StopMirror(){
@@ -80,6 +80,8 @@ partial class LoliTool {
  ClearMirror();status.Text="Трансляция остановлена";
  }
 }
+
+
 
 
 

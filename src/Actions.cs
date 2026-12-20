@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Threading.Tasks;
@@ -84,16 +84,16 @@ partial class LoliTool {
  if(!enableLps.Checked||busy)return;
  busy=playing=true;devices.Enabled=false;cancelLps=false;
  try{
- var steps=Parse(script.Text);CheckAssets(steps,packaged,assets);bool phone=steps.Exists(line=>!HasMedia(line)&&!line.StartsWith("WAIT "));var target=phone?Target():"";if(steps.Exists(line=>line.StartsWith("VIDEO "))&&ScreenHandle()==IntPtr.Zero)throw new Exception("Для VIDEO запустите трансляцию.");
- string batteryResult="";string notice=steps.Exists(BatteryStep)?"\r\nЭто имитация. До BATTERY RESET уровень может не обновляться, даже после остановки сценария.":"";if(!Review(string.Join("\r\n",steps)+notice,"Патифон   /   "+(phone?Serial():"ПК")))return;
- StopMedia();area=new Rectangle(16,16,320,180); int i=0;
+ var steps=Parse(script.Text);CheckAssets(steps,packaged,assets);bool media=steps.Exists(HasMedia);bool phone=steps.Exists(line=>!line.StartsWith("WAIT "));var target=phone?Target():"";
+string batteryResult="";string notice=steps.Exists(BatteryStep)?"\r\nЭто имитация. До BATTERY RESET уровень может не обновляться, даже после остановки сценария.":"";if(!Review(string.Join("\r\n",steps)+notice,"Патифон   /   "+(phone?Serial():"ПК")))return;
+ StopMedia();if(media)await BeginPhone(target); int i=0;
  foreach(string s in steps){
  if(cancelLps||!enableLps.Checked)break;
  lpsNote.Text=(++i)+" / "+steps.Count+"   "+s;
  if(s.StartsWith("WAIT ")){for(int n=int.Parse(s.Substring(5));n>0&&!cancelLps;n-=100)await Task.Delay(Math.Min(n,100));continue;}
- if(s.StartsWith("VIDEOCORDINATE ")){area=VideoArea(s);PlaceVideo();continue;}
- if(s.StartsWith("VIDEO ")){PlayVideo(s.Substring(6));continue;}
- if(s.StartsWith("STARTSOUND ")){PlaySound(s.Substring(11));continue;}
+ if(s.StartsWith("VIDEOCORDINATE ")){await PlayerStep(s);continue;}
+ if(s.StartsWith("VIDEO ")){await SendMedia(s.Substring(6),i);continue;}
+ if(s.StartsWith("STARTSOUND ")){await SendMedia(s.Substring(11),i);continue;}
  if(s.StartsWith("SHELL ")||s.StartsWith("ROOT ")||s.StartsWith("ADB ")){
  string args=DeviceArgs(target,s);
  if(!Review("adb "+args,"Подтверждение   /   "+s.Split(' ')[0]+"   /   "+Serial())){cancelLps=true;break;}
@@ -113,15 +113,17 @@ partial class LoliTool {
  script=Tbox(p,99,405);script.Multiline=true;script.Height=203;script.ScrollBars=ScrollBars.Vertical;
  string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"script.LPS");
  try{script.Text=File.ReadAllText(file).Replace("\r","").Replace("\n","\r\n");}catch{script.Text="NOTE Привет!";}
- L(p,"SHELL getprop ro.product.model\r\nADB get-state     /     ROOT id\r\nBATTERY 100     /     BATTERY RESET\r\nWAIT 500     /     NOTE Привет!\r\n\r\nМедиа в PSZ   •   на компьютере\r\nVIDEOCORDINATE 16 16 320 180\r\nVIDEO clip.mp4\r\nSTARTSOUND bell.wav",421,90,369,222,10);
+ L(p,"SHELL getprop ro.product.model\r\nADB get-state     /     ROOT id\r\nBATTERY 100     /     BATTERY RESET\r\nWAIT 500     /     NOTE Привет!\r\n\r\nМедиа в PSZ   •   на телефоне\r\nVIDEOCORDINATE 16 16 320 180\r\nVIDEO clip.mp4\r\nSTARTSOUND bell.wav",421,90,369,222,10);
  B(p,"Запустить",0,324,145,delegate{if(!playing)RunScript();},true);
  B(p,"Стоп",156,324,91,delegate{cancelLps=true;StopMedia();if(playing)Stop();});
  B(p,"Открыть",258,324,124,delegate{LoadScript();});
  B(p,"Сохранить",393,324,145,delegate{SaveScript(false);});
  B(p,"В пакет",549,324,110,delegate{SaveScript(true);});
  B(p,"Новый",670,324,120,delegate{if(playing)return;if(MessageBox.Show("Очистить редактор и список медиа?","Патифон",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;StopMedia();assets.Clear();packaged=false;PackStatus();script.Clear();});
- lpsNote=L(p,"«В пакет» сохраняет сценарий и выбранные файлы в .PSZ. Вывод команд — в консоли.",0,378,790,55);
+ lpsNote=L(p,"«В пакет» собирает команды и медиа в один .PSZ для друзей. Для показа на Android установите Patifon.apk и откройте пакет в нём.",0,378,790,55);
  }
  async void RunScript(){script.ReadOnly=true;try{await Play();}finally{if(!IsDisposed)script.ReadOnly=false;}}
 }
+
+
 

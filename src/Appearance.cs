@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Drawing;
@@ -49,5 +49,6 @@ partial class LoliTool{
  B(f,"Отмена",24,362,133,delegate{f.Close();});foreach(Control c in f.Controls)if(c.Top!=10)c.Top+=50;f.ShowDialog(this);preview.Dispose();
  }}
 }
+
 
 

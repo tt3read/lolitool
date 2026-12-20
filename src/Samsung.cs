@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
@@ -28,4 +28,5 @@ partial class LoliTool {
  f.ShowDialog(this);
  }}
 }
+
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -17,7 +17,7 @@ partial class LoliTool {
 
 
  class Http:WebClient{
- public Http(){Encoding=Encoding.UTF8;Headers["User-Agent"]="LoliTool/1.0.0.0";}
+ public Http(){Encoding=Encoding.UTF8;Headers["User-Agent"]="LoliTool/1.0.0.1";}
  protected override WebRequest GetWebRequest(Uri uri){var r=base.GetWebRequest(uri);r.Timeout=18000;return r;}
  }
  static async Task<T> Json<T>(string addr){
@@ -86,6 +86,7 @@ partial class LoliTool {
  progress=L(p,"«На телефон» копирует локальный ZIP в Download. Установка прошивки не запускается.",0,334,790,99);
  }
 }
+
 
 
 

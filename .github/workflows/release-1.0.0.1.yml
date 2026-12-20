@@ -1,0 +1,28 @@
+name: Publish LoliTool 1.0.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the tested archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=LoliTool-1.0.0.1-Windows.zip
+          curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/downloads/$file" --output "$file"
+          curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/downloads/Patifon.apk" --output Patifon.apk
+          echo "63bad17d11a4d30110eb17cba4b4329c81376e6065511822831e27df8ec5e75c  $file" | sha256sum -c -
+          echo "b4d848608ad21bd0e3426e214dad4fbf6489fa6fcfcbd4d690fff2f5c6584bed  Patifon.apk" | sha256sum -c -
+          gh release create v1.0.0.1 "$file" Patifon.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "LoliTool 1.0.0.1 + Патифон для Android" --notes "На вкладке Телефон появился выбор папок для резервного копирования на ПК. Windows x64, .NET Framework 4.8. ADB и scrcpy скачиваются отдельно.
+
+          Patifon.apk — тестовый плеер для Android 8+. Откройте Demo.PSZ из Windows-архива на телефоне. Видео и звук работают автономно. Для команд ADB, SHELL и ROOT нужен LoliTool на ПК.
+
+          SHA-256 Windows ZIP   63bad17d11a4d30110eb17cba4b4329c81376e6065511822831e27df8ec5e75c
+          SHA-256 Android APK   b4d848608ad21bd0e3426e214dad4fbf6489fa6fcfcbd4d690fff2f5c6584bed"

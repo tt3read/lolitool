@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -57,9 +57,9 @@ partial class LoliTool:Form {
  for(int i=0;i<tabs.Count;i++){pages[i].Visible=i==n;tabs[i].ForeColor=i==n?accent:muted;tabs[i].BackColor=i==n?card:bg;((Tile)tabs[i]).selected=i==n;tabs[i].Invalidate();} pages[n].BringToFront();body.ResumeLayout(true);if(Visible){body.Refresh();foreach(var tab in tabs)tab.Update();}
  }
  LoliTool(bool practice=false){training=practice;
- Text="LoliTool 1.0.0.0";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+ Text="LoliTool 1.0.0.1";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
  L(this,"lolitool",32,15,190,57,24,true).Font=new Font("Bahnschrift",27,FontStyle.Bold);
- L(this,"1.0.0.0",198,26,95,38,10,true);
+ L(this,"1.0.0.1",198,26,95,38,10,true);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},309,0,1,680);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},310,590,870,1);
  model=L(this,"Нет устройства",10,95,289,41,15,true);model.TextAlign=ContentAlignment.MiddleCenter;
@@ -77,7 +77,7 @@ partial class LoliTool:Form {
  ((Tile)nav).icon=icons[j];
  tabs.Add(nav);pages[i]=Put(body,new Panel{Visible=false,Name=names[i]},0,0,824,450);}
  Control p=pages[0];
- Dashboard(p);if(training){CatalogUI(pages[1]);InitPractice();return;}
+ Dashboard(p);if(!training)B(p,"Бэкап",649,371,140,delegate{BackupDialog();});if(training){CatalogUI(pages[1]);InitPractice();return;}
  devices.SelectedIndexChanged+=async delegate{ResetPhone();if(!busy){status.Text=devices.Text.EndsWith("  •  device")?"Подключено    /    "+Serial():"Проверьте подключение и разрешение отладки";if(devices.Text.EndsWith("  •  device"))await Details();else ConnectionHint();}};
  CatalogUI(pages[1]);RootUI(pages[2]);Patifon(pages[5]);
  p=pages[3];
@@ -104,7 +104,7 @@ partial class LoliTool:Form {
  await Scan();}
  });
  B(p,"Platform-Tools ↗",205,389,207,delegate{Open("https://developer.android.com/tools/releases/platform-tools");});
- enableLps=Put(p,new Switch{Text="Включить Патифон (.LPS)",ForeColor=Color.White},483,335,300,40);
+ enableLps=Put(p,new Switch{Text="Патифон (.LPS и .PSZ)",ForeColor=Color.White},483,335,300,40);
  B(p,"Вернуть встроенный ADB",427,389,270,async delegate{if(busy)return;if(!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"platform-tools","adb.exe"))){MessageBox.Show("Поместите папку platform-tools рядом с LoliTool.exe или выберите adb.exe.");return;}adb=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"platform-tools","adb.exe");try{Directory.CreateDirectory(Path.GetDirectoryName(config));File.WriteAllText(config,adb);}catch(Exception e){MessageBox.Show(e.Message);}await Scan();});
  home=Put(this,new Candy(true,accent),0,0,1180,680);home.BringToFront();
  WindowControls(home);WindowControls(this);DragZone(this);DragZone(status);DragZone(home);foreach(Control item in Controls)if(item is Label&&item!=status)DragZone(item);home.BringToFront(); Button start=Welcome(); try{var lines=File.ReadAllLines(prefs);density.Value=int.Parse(lines[1]);speed.Value=int.Parse(lines[2]);animate.Checked=bool.Parse(lines[3]);skip.Checked=bool.Parse(lines[4]);accent=Color.FromArgb(int.Parse(lines[0]));enableLps.Checked=lines.Length>5&&lines[5]=="True";}catch{}
@@ -195,6 +195,9 @@ partial class LoliTool:Form {
 static class QuoteHelper{
  public static string ReplaceEnd(this string s){return Regex.Replace(s,@"\\+$",m=>m.Value+m.Value);}
 }
+
+
+
 
 
 

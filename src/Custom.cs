@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Drawing;
@@ -81,6 +81,7 @@ partial class LoliTool{
  }catch(Exception e){label.Text=e.Message;}finally{installing=false;busy=false;devices.Enabled=true;}
  }
 }
+
 
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
@@ -77,7 +77,7 @@ partial class LoliTool{
  if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
  }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
- void PackStatus(){packageLabel.Text=packaged?"PSZ   /   "+assets.Count+" файлов     •     "+string.Join(", ",assets.Keys):"LPS   /   Для видео и звука соберите пакет .PSZ";}
+ void PackStatus(){packageLabel.Text=packaged?"PSZ   /   сценарий + "+assets.Count+" медиа     •     "+string.Join(", ",assets.Keys):"LPS   /   Для видео и звука соберите пакет .PSZ";}
  void LoadScript(){
  if(playing)return;
  using(var d=new OpenFileDialog{Filter="Патифон|*.lps;*.psz"})if(d.ShowDialog()==DialogResult.OK)try{
@@ -92,7 +92,7 @@ partial class LoliTool{
  if(playing)return;
  try{
  var files=new Dictionary<string,byte[]>(assets,StringComparer.OrdinalIgnoreCase);
- if(add){
+ if(add&&(Parse(script.Text).Exists(HasMedia)||assets.Count>0)){
  using(var open=new OpenFileDialog{Multiselect=true,Title="Выберите все MP4, WAV и MP3 для нового PSZ",Filter="Медиа|*.mp4;*.mp3;*.wav"}){
  if(open.ShowDialog()!=DialogResult.OK)return;
  files.Clear();long left=MaxPackage;
@@ -108,8 +108,11 @@ partial class LoliTool{
  if(d.ShowDialog()!=DialogResult.OK)return;
  if(!d.FileName.EndsWith(pack?".psz":".lps",StringComparison.OrdinalIgnoreCase))throw new Exception("Проверьте расширение файла.");
  if(pack)WritePack(d.FileName,script.Text,files);else File.WriteAllText(d.FileName,script.Text,StrictText);
- packaged=pack;assets=files;PackStatus();lpsNote.Text="Сохранено: "+Path.GetFileName(d.FileName);
+ packaged=pack;assets=files;PackStatus();lpsNote.Text="Сохранено: "+Path.GetFileName(d.FileName)+(pack?"   •   Друзьям достаточно отправить этот .PSZ.":"");
  }
  }catch(Exception e){lpsNote.Text=e.Message;}
  }
 }
+
+
+

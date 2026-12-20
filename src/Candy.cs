@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -79,7 +79,7 @@ class Candy : Control {
  }
  g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;using(var b=new SolidBrush(ink)){
  g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;g.FillEllipse(b,84,76,11,11);
- using(var font=new Font("Segoe UI Semibold",11))g.DrawString("ANDROID     /     1.0.0.0",font,b,106,71);
+ using(var font=new Font("Segoe UI Semibold",11))g.DrawString("ANDROID     /     1.0.0.1",font,b,106,71);
  using(var font=new Font("Segoe UI Semibold",68,FontStyle.Regular))
  using(var thin=new Font("Segoe UI Light",68)){
  g.DrawString("Loli",font,Brushes.White,73,154,StringFormat.GenericTypographic);
@@ -94,6 +94,7 @@ class Candy : Control {
  }
  }
 }
+
 
 
 
