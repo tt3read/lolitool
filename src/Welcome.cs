@@ -3,7 +3,7 @@ using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
 partial class LoliTool{
- const string revision="1";
+ const string revision="2";
  string agreementFile{get{return Path.Combine(settingsDir,"agreement.version");}}
  bool Accepted(){try{return File.ReadAllText(agreementFile)==revision;}catch{return false;}}
  static string Terms(){using(var r=new StreamReader(typeof(LoliTool).Assembly.GetManifestResourceStream("AGREEMENT.txt")))return r.ReadToEnd();}
@@ -28,7 +28,7 @@ partial class LoliTool{
  var yes=B(f,"Принимаю",566,527,205,delegate{
  try{Directory.CreateDirectory(settingsDir);File.WriteAllText(agreementFile,revision);f.DialogResult=DialogResult.OK;}catch(Exception e){MessageBox.Show(e.Message);}
  });yes.BackColor=accent;yes.ForeColor=Color.Black;
- }else L(f,"Редакция 1 принята",535,526,230,42);
+ }else L(f,"Редакция 2 принята",535,526,230,42);
  return f.ShowDialog(this)==DialogResult.OK||accepted;
  }}
  void Lesson(){
@@ -51,6 +51,8 @@ partial class LoliTool{
  foreach(Control c in Controls)if(c!=home)c.Enabled=false;
  }
 }
+
+
 
 
 

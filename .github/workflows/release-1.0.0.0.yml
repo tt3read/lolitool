@@ -1,0 +1,27 @@
+name: Publish LoliTool 1.0.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the tested archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=LoliTool-1.0.0.0-Windows.zip
+          curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/downloads/$file" --output "$file"
+          echo "d1f7b67052cb0c58822ee19aa1d2492dd819794cb62557e32e0b8240478eaa3a  $file" | sha256sum -c -
+          gh release create v1.0.0.0 "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "LoliTool 1.0.0.0" --notes "Управление телефоном мышью и клавиатурой через scrcpy. Для Samsung оставлено предупреждение Knox без блокировки вкладок.
+
+          Патифон поддерживает SHELL, ADB, ROOT и медиапакеты PSZ с VIDEO, VIDEOCORDINATE и STARTSOUND. В архиве есть Demo.PSZ и Battery.LPS. Перед запуском проверяйте команды.
+
+          Windows x64, .NET Framework 4.8. ADB и scrcpy устанавливаются отдельно по инструкции в README.txt.
+
+          SHA-256 d1f7b67052cb0c58822ee19aa1d2492dd819794cb62557e32e0b8240478eaa3a"

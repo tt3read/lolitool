@@ -52,7 +52,7 @@ partial class LoliTool{
  B(p,"Открыть консоль",232,371,195,delegate{Page(3);cmd.Focus();});
  B(p,"Урок прошивки",441,371,195,delegate{Lesson();});
  }
- void ResetPhone(){ResetProtection();ClearCatalog();foreach(var l in specs)l.Text="—";title.Text="Обзор устройства";model.Text="Нет устройства";info.Text="Подключите телефон по USB, разрешите отладку и обновите список.";}
+ void ResetPhone(){StopMirror();ResetProtection();ClearCatalog();foreach(var l in specs)l.Text="—";title.Text="Обзор устройства";model.Text="Нет устройства";info.Text="Подключите телефон по USB, разрешите отладку и обновите список.";}
  static string Prop(string data,string key){return Regex.Match(data,@"\[ro\."+Regex.Escape(key)+@"\]: \[(.*?)\]").Groups[1].Value;}
  async System.Threading.Tasks.Task Details(){
  if(busy)return;busy=true;devices.Enabled=false;ResetPhone();
@@ -75,9 +75,11 @@ partial class LoliTool{
  int size=on?139:167;
  tabs[i].SetBounds(326+size*col,601,size-6,66);
  }
- if(!enableLps.Checked){cancelLps=true;if(current==5)Page(4);}
+ if(!enableLps.Checked){StopMedia();cancelLps=true;if(current==5)Page(4);}
  }
 }
+
+
 
 
 

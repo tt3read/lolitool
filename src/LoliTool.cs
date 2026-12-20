@@ -53,13 +53,13 @@ partial class LoliTool:Form {
  if(save)try{Directory.CreateDirectory(Path.GetDirectoryName(prefs));File.WriteAllLines(prefs,new[]{accent.ToArgb().ToString(),density.Value.ToString(),speed.Value.ToString(),animate.Checked.ToString(),skip.Checked.ToString(),enableLps.Checked.ToString()});}catch(Exception e){MessageBox.Show(e.Message);}
  }
  void Page(int n){
- if(!training&&(n==1||n==2||n==5)&&!AllowAdvanced())return; if(n<0||n>=pages.Length||pages[n]==null)return; body.SuspendLayout(); current=n;
+  if(n<0||n>=pages.Length||pages[n]==null)return; body.SuspendLayout(); current=n;
  for(int i=0;i<tabs.Count;i++){pages[i].Visible=i==n;tabs[i].ForeColor=i==n?accent:muted;tabs[i].BackColor=i==n?card:bg;((Tile)tabs[i]).selected=i==n;tabs[i].Invalidate();} pages[n].BringToFront();body.ResumeLayout(true);if(Visible){body.Refresh();foreach(var tab in tabs)tab.Update();}
  }
  LoliTool(bool practice=false){training=practice;
- Text="LoliTool 3.1 Beta 6";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+ Text="LoliTool 1.0.0.0";BackColor=bg;Font=F(10);ClientSize=new Size(1180,680);FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
  L(this,"lolitool",32,15,190,57,24,true).Font=new Font("Bahnschrift",27,FontStyle.Bold);
- L(this,"3.1 β6",198,26,95,38,10,true);
+ L(this,"1.0.0.0",198,26,95,38,10,true);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},309,0,1,680);
  Put(this,new Panel{BackColor=Color.FromArgb(42,42,45)},310,590,870,1);
  model=L(this,"Нет устройства",10,95,289,41,15,true);model.TextAlign=ContentAlignment.MiddleCenter;
@@ -67,7 +67,7 @@ partial class LoliTool:Form {
  B(this,"Обновить список",27,590,255,async delegate{await Scan();});
  Drop(devices,this,27,539,255);
  safetyBadge=L(this,training?"●    ТРЕНАЖЁР":"●    ANDROID",348,28,170,34,10,true);safetyBadge.ForeColor=training?accent:Color.FromArgb(153,154,166);
- status=L(this,"",514,22,526,46);
+ status=L(this,"",501,17,362,57);if(!training)mirrorButton=B(this,"Трансляция",878,23,162,delegate{MirrorDialog();});
  Put(this,new Panel{BackColor=card},348,87,794,1);
  Put(this,body,348,127,824,450);
  string[] names={"Телефон","Прошивки","Root","Консоль","Настройки","Патифон"};
@@ -83,7 +83,7 @@ partial class LoliTool:Form {
  p=pages[3];
  Terminal(p); p=pages[4];
  L(p,"Настройки",0,0,330,48,20,true); settingsLesson=B(p,"Урок прошивки",323,4,255,delegate{Lesson();},true); B(p,"Соглашение",594,4,196,delegate{Agreement();});
- L(p,"Цвет частиц и элементов управления",0,59,465,34);devMode=B(p,"mode super-dev   •   ВЫКЛ",513,53,277,delegate{ToggleDev();});
+ L(p,"Цвет частиц и элементов управления",0,59,465,34);
  int offset=0;
  foreach(Color col in new[]{Color.FromArgb(255,60,78),Color.FromArgb(255,133,190),Color.FromArgb(184,148,255),Color.FromArgb(103,201,255),Color.FromArgb(108,235,191),Color.White}){
  Color choice=col;Button sw=B(p,"",offset,101,64,delegate{accent=choice;StyleAll(true);});sw.BackColor=choice;offset+=74;}
@@ -94,7 +94,7 @@ partial class LoliTool:Form {
  animate=Put(p,new Switch{Text="Анимация и реакция на курсор",Checked=true,ForeColor=Color.White},0,267,340,36);
  skip=Put(p,new Switch{Text="Пропускать меню при запуске",ForeColor=Color.White},385,267,380,36);
  B(p,"Стартовое меню",0,335,212,delegate{StartScreen();},true);
- B(p,"Сбросить настройки",228,335,222,delegate{consentSerial="";UpdateProtection();accent=Color.FromArgb(255,60,78);density.Value=105;speed.Value=100;skip.Checked=false;enableLps.Checked=false;animate.Checked=true;StyleAll(true);});
+ B(p,"Сбросить настройки",228,335,222,delegate{accent=Color.FromArgb(255,60,78);density.Value=105;speed.Value=100;skip.Checked=false;enableLps.Checked=false;animate.Checked=true;StyleAll(true);});
  B(p,"Выбрать adb.exe",0,389,190,async delegate{
  if(busy)return;
  using(var d=new OpenFileDialog{Filter="Android Debug Bridge|adb.exe"}){
@@ -114,7 +114,7 @@ partial class LoliTool:Form {
  try{if(File.Exists(config)&&File.Exists(File.ReadAllText(config)))adb=File.ReadAllText(config);}catch{}
  if(!File.Exists(adb))adb=File.Exists(@"C:\platform-tools\adb.exe")?@"C:\platform-tools\adb.exe":"";
  Shown+=async delegate{if(!skip.Checked||!Accepted()){StartScreen();start.Focus();}else await Scan();};
- FormClosing+=delegate(object o,FormClosingEventArgs e){if(installing||playing){cancelLps=true;e.Cancel=true;return;}if(client!=null){client.CancelAsync();e.Cancel=true;progress.Text="Отмена загрузки…";}else Stop();};
+ FormClosing+=delegate(object o,FormClosingEventArgs e){if(installing||playing){cancelLps=true;e.Cancel=true;return;}if(client!=null){client.CancelAsync();e.Cancel=true;progress.Text="Отмена загрузки…";}else{StopMedia();StopMirror();Stop();}};
  }
  void Stop(){try{if(active!=null&&!active.HasExited)active.Kill();}catch{}}
  static string Q(string s){return "\""+Regex.Replace(s,"(\\\\*)\"",m=>m.Groups[1].Value+m.Value.Insert(m.Value.Length-1,"\\" )).ReplaceEnd()+"\"";}
@@ -155,7 +155,7 @@ partial class LoliTool:Form {
  }catch(Exception e){status.Text=e.Message;}finally{busy=false;}
  }
  async Task Run(string s,int kind){
- if(busy||s=="")return;if(Restricted&&!Diagnostic(s,kind)){AllowAdvanced();log.AppendText("\r\nТолько диагностика ADB. Примеры: devices -l, shell getprop, shell dumpsys battery.\r\n");return;}
+ if(busy||s=="")return;
  string binary="su";if(kind==2)try{binary=SuName(su.Text);}catch(Exception e){MessageBox.Show(e.Message);return;}if(kind==2&&MessageBox.Show("Запустить через "+binary+" на "+Serial()+"?\n"+s,"Root",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
  busy=true;devices.Enabled=false;Page(3);status.Text="Выполнение команды…";
  try{
@@ -167,7 +167,7 @@ partial class LoliTool:Form {
  }catch(Exception e){status.Text=e.Message;log.AppendText("\r\n"+e.Message+"\r\n");}finally{busy=false;devices.Enabled=true;}
  }
  async Task Download(){
- if(client!=null||busy||!AllowAdvanced())return;
+ if(client!=null||busy)return;
  Uri u;string expected=hash.Text.Trim();
  if(!Uri.TryCreate(url.Text.Trim(),UriKind.Absolute,out u)||u.Scheme!="https"){progress.Text="Нужна прямая HTTPS-ссылка.";return;}
  if(builds.SelectedItem!=null)expected=((BuildInfo)builds.SelectedItem).sha256;if(expected!=""&&!Regex.IsMatch(expected,"^[0-9a-fA-F]{64}$")){progress.Text="SHA-256 должен содержать 64 шестнадцатеричных символа.";return;}
@@ -195,6 +195,8 @@ partial class LoliTool:Form {
 static class QuoteHelper{
  public static string ReplaceEnd(this string s){return Regex.Replace(s,@"\\+$",m=>m.Value+m.Value);}
 }
+
+
 
 
 
